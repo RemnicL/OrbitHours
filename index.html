@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OrbitHours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Time Coordination Playground</p>
+        <h1>OrbitHours</h1>
+        <p class="hero-copy">
+          Use your local day as the 24-hour base clock, then overlay each teammate's active hours as translucent sectors.
+        </p>
+      </div>
+      <div class="local-summary">
+        <span>Your local time zone</span>
+        <strong id="localZoneLabel"></strong>
+        <small id="localTimeLabel"></small>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="clock-panel">
+        <div class="clock-card">
+          <div class="clock-meta">
+            <div>
+              <span class="meta-label">Clock base</span>
+              <strong>Local 24-hour dial</strong>
+            </div>
+            <div>
+              <span class="meta-label">Current time</span>
+              <strong id="digitalNow"></strong>
+            </div>
+            <div>
+              <span class="meta-label">Selected time</span>
+              <strong id="selectedTimeLabel">Click the dial</strong>
+            </div>
+          </div>
+
+          <div class="clock-stage">
+            <svg id="clockSvg" viewBox="-160 -160 320 320" aria-label="Cross-timezone activity clock">
+              <defs>
+                <filter id="glow">
+                  <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+              </defs>
+              <circle class="clock-face" r="116"></circle>
+              <g id="sectorLayer"></g>
+              <g id="tickLayer"></g>
+              <g id="labelLayer"></g>
+              <circle class="clock-core" r="28"></circle>
+              <line id="currentHand" class="hand" x1="0" y1="0" x2="0" y2="-95"></line>
+              <line id="queryHand" class="query-hand" x1="0" y1="0" x2="0" y2="-88"></line>
+              <circle id="queryHandCap" class="query-hand-cap" r="5"></circle>
+              <circle class="hand-cap" r="6"></circle>
+            </svg>
+            <div id="clockReadouts" class="clock-readouts"></div>
+          </div>
+
+          <div class="legend" id="legend"></div>
+        </div>
+      </section>
+
+      <section class="controls-panel">
+        <div class="panel-card">
+          <h2>Add a teammate</h2>
+          <p class="panel-copy">Use a standard IANA time zone code such as `America/New_York`, `Europe/London`, or `Asia/Tokyo`.</p>
+
+          <form id="memberForm" class="member-form">
+            <label>
+              <span>Name</span>
+              <input type="text" name="name" placeholder="Alex" required>
+            </label>
+
+            <label>
+              <span>Time zone code</span>
+              <input type="text" name="timezone" list="timezoneOptions" placeholder="America/New_York" required>
+            </label>
+
+            <div class="time-grid">
+              <label>
+                <span>Active from</span>
+                <input type="time" name="start" value="09:00" required>
+              </label>
+
+              <label>
+                <span>Active until</span>
+                <input type="time" name="end" value="17:00" required>
+              </label>
+            </div>
+
+            <button type="submit">Add to dial</button>
+          </form>
+          <datalist id="timezoneOptions"></datalist>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-heading">
+            <h2>Team activity windows</h2>
+            <button id="resetButton" class="ghost-button" type="button">Reset examples</button>
+          </div>
+          <div id="memberList" class="member-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="memberItemTemplate">
+    <article class="member-item">
+      <div class="member-header">
+        <div class="member-title-row">
+          <span class="member-swatch"></span>
+          <div>
+            <h3 class="member-name"></h3>
+            <p class="member-zone"></p>
+          </div>
+        </div>
+        <button type="button" class="danger-link">Remove</button>
+      </div>
+      <div class="member-fields">
+        <label>
+          <span>Time zone</span>
+          <input class="member-timezone" type="text" list="timezoneOptions">
+        </label>
+        <label>
+          <span>Start</span>
+          <input class="member-start" type="time">
+        </label>
+        <label>
+          <span>End</span>
+          <input class="member-end" type="time">
+        </label>
+      </div>
+      <p class="member-conversion"></p>
+    </article>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
